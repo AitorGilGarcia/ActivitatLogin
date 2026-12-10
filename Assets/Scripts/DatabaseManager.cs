@@ -56,12 +56,10 @@ public class DatabaseManager : MonoBehaviour
         dbCommandInsertValues.Parameters.Add(new SqliteParameter("@nombre", nombreUsuario));
         dbCommandInsertValues.Parameters.Add(new SqliteParameter("@contraseña", contraseña));
 
-
-
         dbCommandInsertValues.ExecuteNonQuery(); // esto hace que ejecute la comanda
          
-
-
     }
+
+    public void L
 
 }
