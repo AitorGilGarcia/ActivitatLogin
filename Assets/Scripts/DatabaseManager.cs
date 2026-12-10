@@ -5,10 +5,19 @@ using UnityEngine;
 public class DatabaseManager : MonoBehaviour
 {
 
-    string password;
+    private IDbConnection dbConnection;// creamos la variable que va a llamar al metodo CreateAndOpenDataBase(), 
 
-    
+    private void Awake()
+    {
+        dbConnection = CreateAndOpenDataBase();
 
+    }
+
+    private void OnDestroy()
+    {
+        dbConnection.Close();
+        dbConnection.Dispose(); // mirar esto
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -24,8 +33,8 @@ public class DatabaseManager : MonoBehaviour
 
     public IDbConnection CreateAndOpenDataBase() // la hacemos de tipo IDbConnection para poder devolver la conexion de la base de datos
     {
-        string dbAitor = "URI=file:" + Application.dataPath + "/MyDataBase.sqlite"; //creamos la base de datos sobre el fichero MyDataBase
-        IDbConnection dbConnection = new SqliteConnection(dbAitor); // ahora creamos la conexión de la base de datos
+        string dbUri = "URI=file:" + Application.dataPath + "/BaseDeDatosAitor.sqlite"; // creamos la base de datos sobre el fichero .sqlite
+        IDbConnection dbConnection = new SqliteConnection(dbUri); // ahora creamos la conexión de la base de datos
         dbConnection.Open(); // abrimos la base de datos
 
 
@@ -39,13 +48,18 @@ public class DatabaseManager : MonoBehaviour
 
     public void AñadirUsuarioBaseDeDatos(string nombreUsuario, string contraseña)
     {
-        IDbConnection dbConnection = CreateAndOpenDataBase();
+
         IDbCommand dbCommandInsertValues = dbConnection.CreateCommand(); // creamos la variable dbCommandInsertValues para que tenga el comando del isnert
         dbCommandInsertValues.CommandText = "INSERT INTO tablaUsuariosRegistrados (nombreUsuario,contraseña) " +
-            "VALUES (" + nombreUsuario + ", " + contraseña + " )"; // creamos la comanda para añadir el usuario y la contraseña
-                                                                                                                                                            
+            "VALUES (@nombre, @contraseña)"; // creamos la comanda para añadir el usuario y la contraseña
+
+        dbCommandInsertValues.Parameters.Add(new SqliteParameter("@nombre", nombreUsuario));
+        dbCommandInsertValues.Parameters.Add(new SqliteParameter("@contraseña", contraseña));
+
+
+
         dbCommandInsertValues.ExecuteNonQuery(); // esto hace que ejecute la comanda
-        dbConnection.Close();
+         
 
 
     }
