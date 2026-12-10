@@ -6,6 +6,10 @@ public class DatabaseManager : MonoBehaviour
 {
 
     string password;
+
+    
+
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -27,9 +31,23 @@ public class DatabaseManager : MonoBehaviour
 
         IDbCommand dbCommandCreateTable = dbConnection.CreateCommand(); // creamos la variable dbCommandCeateTable para hacer un comando para crear una tabla TEXT UNIQUE NOT NULL, CHECK(length(psw) >= 8  )
         dbCommandCreateTable.CommandText = "CREATE TABLE IF NOT EXISTS tablaUsuariosRegistrados " + // hacemos el comando para crear la tabla que va a tener la infomación de los usuarios
-            "(id INTEGER PRIMARY KEY, nombreUsuario TEXT UNIQUE NOT NULL, contraseña TEXT CHECK(length(" + password + ") >= 8)  )";
-
-        dbCommandCreateTable.ExecuteReader(); // hacemos que ejecute la comanda
+            "(id INTEGER PRIMARY KEY AUTOINCREMENT, nombreUsuario TEXT UNIQUE NOT NULL, contraseña TEXT CHECK(length(contraseña) >= 8)  )"; // el autoincrement es para que se vaya sumando segun los usuarios que hay
+        dbCommandCreateTable.ExecuteNonQuery(); // esto hace que ejecute la comanda
+        //dbCommandCreateTable.ExecuteReader(); // hacemos que ejecute la comanda
         return dbConnection;
     }
+
+    public void AñadirUsuarioBaseDeDatos(string nombreUsuario, string contraseña)
+    {
+        IDbConnection dbConnection = CreateAndOpenDataBase();
+        IDbCommand dbCommandInsertValues = dbConnection.CreateCommand(); // creamos la variable dbCommandInsertValues para que tenga el comando del isnert
+        dbCommandInsertValues.CommandText = "INSERT INTO tablaUsuariosRegistrados (nombreUsuario,contraseña) " +
+            "VALUES (" + nombreUsuario + ", " + contraseña + " )"; // creamos la comanda para añadir el usuario y la contraseña
+                                                                                                                                                            
+        dbCommandInsertValues.ExecuteNonQuery(); // esto hace que ejecute la comanda
+        dbConnection.Close();
+
+
+    }
+
 }
