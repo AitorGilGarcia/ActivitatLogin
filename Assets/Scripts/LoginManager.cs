@@ -37,6 +37,8 @@ public class LoginManager : MonoBehaviour
     {
         nombreUsuario = inputUsuario.text;
         constraseña = inputContraseña.text;
+
+        databaseManager.AñadirUsuarioBaseDeDatos(nombreUsuario, constraseña);
     }
 
     public void Register()

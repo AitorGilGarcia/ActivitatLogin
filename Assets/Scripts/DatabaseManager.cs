@@ -60,6 +60,21 @@ public class DatabaseManager : MonoBehaviour
          
     }
 
-    public void L
+    public void LoginUsuarioBaseDeDatos(string nombreUsuario, string contraseña)
+    {
+        IDbCommand dbCommandReadValues = dbConnection.CreateCommand();
+        dbCommandReadValues.CommandText = "SELECT nombreUsuario, contraseña FROM tablaUsuariosRegistrados WHERE nombreUsuario = @nombre AND contraseña = @contraseña"; // comprueba que tiene el n
+
+        dbCommandReadValues.Parameters.Add(new SqliteParameter("@nombre", nombreUsuario));
+        dbCommandReadValues.Parameters.Add(new SqliteParameter("@contraseña", contraseña));
+
+
+        IDataReader reader = dbCommandReadValues.ExecuteReader();
+
+        if (reader.Read())
+        {
+            Debug.Log("estoy mirando la base de datos D:");
+        }
+    }   
 
 }
