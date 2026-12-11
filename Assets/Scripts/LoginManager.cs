@@ -38,7 +38,16 @@ public class LoginManager : MonoBehaviour
         nombreUsuario = inputUsuario.text;
         constraseña = inputContraseña.text;
 
-        databaseManager.AñadirUsuarioBaseDeDatos(nombreUsuario, constraseña);
+        //databaseManager.AñadirUsuarioBaseDeDatos(nombreUsuario, constraseña);
+
+        if (databaseManager.LoginUsuarioBaseDeDatos(nombreUsuario, constraseña) == true) // si se logea muestra con el debug que se ha hecho el ligon si no, muestra el error
+        {
+            Debug.Log("Login correcto");
+        }
+        else
+        {
+            Debug.Log("Usuario o contraseña incorrectos");
+        }
     }
 
     public void Register()

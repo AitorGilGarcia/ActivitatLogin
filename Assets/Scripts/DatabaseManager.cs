@@ -1,5 +1,6 @@
 using Mono.Data.Sqlite;
 using System.Data;
+using System.Data.Common;
 using UnityEngine;
 
 public class DatabaseManager : MonoBehaviour
@@ -48,6 +49,11 @@ public class DatabaseManager : MonoBehaviour
 
     public void AñadirUsuarioBaseDeDatos(string nombreUsuario, string contraseña)
     {
+        if (ExisteUsuario(nombreUsuario) == true) // compruba si existe, si existe, paa este metodo
+        {
+            Debug.Log("Este usuario ya existe");
+            return;
+        }
 
         IDbCommand dbCommandInsertValues = dbConnection.CreateCommand(); // creamos la variable dbCommandInsertValues para que tenga el comando del isnert
         dbCommandInsertValues.CommandText = "INSERT INTO tablaUsuariosRegistrados (nombreUsuario,contraseña) " +
@@ -57,11 +63,13 @@ public class DatabaseManager : MonoBehaviour
         dbCommandInsertValues.Parameters.Add(new SqliteParameter("@contraseña", contraseña));
 
         dbCommandInsertValues.ExecuteNonQuery(); // esto hace que ejecute la comanda
-         
+
+        Debug.Log("Usuario registrado correctamente");
     }
 
-    public void LoginUsuarioBaseDeDatos(string nombreUsuario, string contraseña)
+    public bool LoginUsuarioBaseDeDatos(string nombreUsuario, string contraseña)
     {
+
         IDbCommand dbCommandReadValues = dbConnection.CreateCommand();
         dbCommandReadValues.CommandText = "SELECT nombreUsuario, contraseña FROM tablaUsuariosRegistrados WHERE nombreUsuario = @nombre AND contraseña = @contraseña"; // comprueba que tiene el n
 
@@ -71,10 +79,29 @@ public class DatabaseManager : MonoBehaviour
 
         IDataReader reader = dbCommandReadValues.ExecuteReader();
 
-        if (reader.Read())
-        {
-            Debug.Log("estoy mirando la base de datos D:");
-        }
-    }   
+        bool loginCorrecto = reader.Read(); // vemos si el login se ha completado o no,
+                                            // va a devolver false si no encuentra el usuario y la contraseña correcta o si no existe, true si coincide
+
+        reader.Close(); // paramos la lectura
+
+        return loginCorrecto; 
+    }
+
+    public bool ExisteUsuario(string nombreUsuario)
+    {
+        IDbCommand dbCommandReadValues = dbConnection.CreateCommand(); // creamos la variable que contiene el comando
+        dbCommandReadValues.CommandText = "SELECT nombreUsuario FROM tablaUsuariosRegistrados WHERE nombreUsuario = @nombre"; // comando para comprobar si existe el usuario que ha introducido
+
+        dbCommandReadValues.Parameters.Add(new SqliteParameter("@nombre", nombreUsuario)); // crea el identificador @nombre que es igual al nombre que ha introducido
+
+        IDataReader reader = dbCommandReadValues.ExecuteReader(); // hacemos el reader para que se ejecute el comando para leer
+
+        bool existe = reader.Read(); // si lee, es true, osea que existe el usuario, si no, no existe :)
+
+        reader.Close(); // paramos la lectura
+
+        return existe;
+
+    }
 
 }
