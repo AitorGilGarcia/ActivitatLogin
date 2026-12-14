@@ -52,7 +52,8 @@ public class LoginManager : MonoBehaviour
 		}
         else
         {
-			panelErrorLogin.SetActive(true);
+			panelErrorLogin.SetActive(true); // activamos el panel de error
+			panelErrorRegister.SetActive(false);
 			Debug.Log("Usuario o contraseña incorrectos");
         }
     }
@@ -70,7 +71,8 @@ public class LoginManager : MonoBehaviour
 		}
 		else
 		{
-			panelErrorRegister.SetActive(true);
+			panelErrorRegister.SetActive(true); // activamos el panel de error
+			panelErrorLogin.SetActive(false);
 			Debug.Log("Este usuario ya existe");
 		}
 	}
