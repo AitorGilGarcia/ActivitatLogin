@@ -16,8 +16,8 @@ public class DatabaseManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        dbConnection.Close();
-        dbConnection.Dispose(); // mirar esto
+        dbConnection.Close(); // al destruirse (cuando cambio de escena) se cierra :).
+        dbConnection.Dispose(); // esto libera recursos que esta relacionado con la base de datos
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -49,33 +49,42 @@ public class DatabaseManager : MonoBehaviour
 
     public bool AñadirUsuarioBaseDeDatos(string nombreUsuario, string contraseña)
     {
-        bool usuarioAñadido = true; // bool para poder ver si se ha añadido
+		if (contraseña.Length < 8) // compruebo de primeras si la contraseña es valida, esto es mas para errores y el popup que no otra cosa, porque se comprueba con el Check
+		{
+			return false;
+		}
+
+		bool añadirUsuario = true; // bool para poder ver si se ha añadido
 
         if (ExisteUsuario(nombreUsuario) == true) // compruba si existe, si existe, paa este metodo
         {
-            Debug.Log("Este usuario ya existe");
-            usuarioAñadido = false;
+			// Debug.Log("Este usuario ya existe");
+			añadirUsuario = false;
 
 		}
 
-        IDbCommand dbCommandInsertValues = dbConnection.CreateCommand(); // creamos la variable dbCommandInsertValues para que tenga el comando del isnert
-        dbCommandInsertValues.CommandText = "INSERT INTO tablaUsuariosRegistrados (nombreUsuario,contraseña) " +
-            "VALUES (@nombre, @contraseña)"; // creamos la comanda para añadir el usuario y la contraseña
+        if (añadirUsuario == true){
 
-        dbCommandInsertValues.Parameters.Add(new SqliteParameter("@nombre", nombreUsuario));
-        dbCommandInsertValues.Parameters.Add(new SqliteParameter("@contraseña", contraseña));
+			IDbCommand dbCommandInsertValues = dbConnection.CreateCommand(); // creamos la variable dbCommandInsertValues para que tenga el comando del isnert
+			dbCommandInsertValues.CommandText = "INSERT INTO tablaUsuariosRegistrados (nombreUsuario,contraseña) " +
+				"VALUES (@nombre, @contraseña)"; // creamos la comanda para añadir el usuario y la contraseña
 
-        dbCommandInsertValues.ExecuteNonQuery(); // esto hace que ejecute la comanda
+			dbCommandInsertValues.Parameters.Add(new SqliteParameter("@nombre", nombreUsuario));
+			dbCommandInsertValues.Parameters.Add(new SqliteParameter("@contraseña", contraseña));
 
-        // Debug.Log("Usuario registrado correctamente");
+			dbCommandInsertValues.ExecuteNonQuery(); // esto hace que ejecute la comanda
 
-        return usuarioAñadido;
+			// Debug.Log("Usuario registrado correctamente");
+		}
+
+
+		return añadirUsuario;
 
 	}
 
     public bool LoginUsuarioBaseDeDatos(string nombreUsuario, string contraseña)
     {
-
+        
         IDbCommand dbCommandReadValues = dbConnection.CreateCommand();
         dbCommandReadValues.CommandText = "SELECT nombreUsuario, contraseña FROM tablaUsuariosRegistrados WHERE nombreUsuario = @nombre AND contraseña = @contraseña"; // comprueba que tiene el n
 

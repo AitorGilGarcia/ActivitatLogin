@@ -17,6 +17,9 @@ public class LoginManager : MonoBehaviour
     [SerializeField] DatabaseManager databaseManager;
 
 	[SerializeField] CambiarEscenaManager cambiarEscenaManager;
+	[SerializeField] GameObject panelErrorLogin;
+	[SerializeField] GameObject panelErrorRegister;
+
 
 	string nombreUsuario;
     string constraseña;
@@ -44,11 +47,13 @@ public class LoginManager : MonoBehaviour
         if (databaseManager.LoginUsuarioBaseDeDatos(nombreUsuario, constraseña) == true) // si se logea muestra con el debug que se ha hecho el ligon si no, muestra el error
         {
             Debug.Log("Login correcto");
+			InfoPlayer.Instance.SetNombreUsuario(nombreUsuario); // guardamos en nombre de usuario
 			cambiarEscenaManager.CambiarEscena("EscenaPostRegistro"); // entramos a la escena de despues del login 
 		}
         else
         {
-            Debug.Log("Usuario o contraseña incorrectos");
+			panelErrorLogin.SetActive(true);
+			Debug.Log("Usuario o contraseña incorrectos");
         }
     }
 
@@ -59,9 +64,16 @@ public class LoginManager : MonoBehaviour
 
         if (databaseManager.AñadirUsuarioBaseDeDatos(nombreUsuario, constraseña) == true){ // añadimos el usuario, si se añade, muestra que se ha realizado y cambia de escena
 			Debug.Log("Usuario registrado correctamente");
-            cambiarEscenaManager.CambiarEscena("EscenaPostRegistro"); // entramos a la escena de despues del login 
+			InfoPlayer.Instance.SetNombreUsuario(nombreUsuario); // guardamos en nombre de usuario
+
+			cambiarEscenaManager.CambiarEscena("EscenaPostRegistro"); // entramos a la escena de despues del login 
 		}
-    }
+		else
+		{
+			panelErrorRegister.SetActive(true);
+			Debug.Log("Este usuario ya existe");
+		}
+	}
 
     public void Logout()
     {
