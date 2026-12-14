@@ -2,7 +2,7 @@ using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
-
+using UnityEngine.SceneManagement; // este using es para cambiar de escena
 public class LoginManager : MonoBehaviour
 {
     [Header("Botones")]
@@ -16,8 +16,9 @@ public class LoginManager : MonoBehaviour
     [Header("DatabaseManager")]
     [SerializeField] DatabaseManager databaseManager;
 
+	[SerializeField] CambiarEscenaManager cambiarEscenaManager;
 
-    string nombreUsuario;
+	string nombreUsuario;
     string constraseña;
 
     
@@ -43,7 +44,8 @@ public class LoginManager : MonoBehaviour
         if (databaseManager.LoginUsuarioBaseDeDatos(nombreUsuario, constraseña) == true) // si se logea muestra con el debug que se ha hecho el ligon si no, muestra el error
         {
             Debug.Log("Login correcto");
-        }
+			cambiarEscenaManager.CambiarEscena("EscenaPostRegistro"); // entramos a la escena de despues del login 
+		}
         else
         {
             Debug.Log("Usuario o contraseña incorrectos");
@@ -55,7 +57,10 @@ public class LoginManager : MonoBehaviour
         nombreUsuario = inputUsuario.text;
         constraseña = inputContraseña.text;
 
-        databaseManager.AñadirUsuarioBaseDeDatos(nombreUsuario, constraseña);
+        if (databaseManager.AñadirUsuarioBaseDeDatos(nombreUsuario, constraseña) == true){ // añadimos el usuario, si se añade, muestra que se ha realizado y cambia de escena
+			Debug.Log("Usuario registrado correctamente");
+            cambiarEscenaManager.CambiarEscena("EscenaPostRegistro"); // entramos a la escena de despues del login 
+		}
     }
 
     public void Logout()

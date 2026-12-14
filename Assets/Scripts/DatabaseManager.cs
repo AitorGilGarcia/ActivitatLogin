@@ -47,13 +47,16 @@ public class DatabaseManager : MonoBehaviour
         return dbConnection;
     }
 
-    public void AñadirUsuarioBaseDeDatos(string nombreUsuario, string contraseña)
+    public bool AñadirUsuarioBaseDeDatos(string nombreUsuario, string contraseña)
     {
+        bool usuarioAñadido = true; // bool para poder ver si se ha añadido
+
         if (ExisteUsuario(nombreUsuario) == true) // compruba si existe, si existe, paa este metodo
         {
             Debug.Log("Este usuario ya existe");
-            return;
-        }
+            usuarioAñadido = false;
+
+		}
 
         IDbCommand dbCommandInsertValues = dbConnection.CreateCommand(); // creamos la variable dbCommandInsertValues para que tenga el comando del isnert
         dbCommandInsertValues.CommandText = "INSERT INTO tablaUsuariosRegistrados (nombreUsuario,contraseña) " +
@@ -64,8 +67,11 @@ public class DatabaseManager : MonoBehaviour
 
         dbCommandInsertValues.ExecuteNonQuery(); // esto hace que ejecute la comanda
 
-        Debug.Log("Usuario registrado correctamente");
-    }
+        // Debug.Log("Usuario registrado correctamente");
+
+        return usuarioAñadido;
+
+	}
 
     public bool LoginUsuarioBaseDeDatos(string nombreUsuario, string contraseña)
     {
